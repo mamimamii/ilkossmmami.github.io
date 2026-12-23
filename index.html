@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bizim Yeni Yılımız</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #060c14;
+      --surface: rgba(8, 15, 25, 0.74);
+      --border: rgba(255, 244, 224, 0.14);
+      --gold: #e5b869;
+      --gold-soft: #f0d298;
+      --text: #f3efe7;
+      --muted: rgba(232, 225, 211, 0.74);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+    body { overflow-x: hidden; background: var(--bg); min-height: 100vh; }
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(229, 184, 105, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 20% 15%, rgba(42, 74, 118, 0.28) 0%, transparent 42%),
+        linear-gradient(180deg, #040912 0%, #091829 52%, #060c14 100%);
+    }
+    .bg-scene svg.tree-scene {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max(100vw, 1280px);
+      height: 100vh;
+      opacity: 0.92;
+    }
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, rgba(6, 12, 20, 0.18) 0%, rgba(6, 12, 20, 0.72) 72%, rgba(6, 12, 20, 0.9) 100%);
+    }
+    #snowCanvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0; z-index: 40;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 48px);
+      background: linear-gradient(180deg, rgba(6, 12, 20, 0.82), transparent);
+      backdrop-filter: blur(8px);
+    }
+    .brand { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 600; color: var(--text); text-decoration: none; }
+    nav { display: flex; gap: 26px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    nav a:hover { color: var(--gold-soft); }
+    @media (max-width: 680px) { nav { display: none; } }
+    .btn-primary {
+      background: var(--gold); color: #0c1118; border: none; padding: 10px 20px; border-radius: 999px;
+      font-weight: 600; font-size: 0.875rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: var(--gold-soft); }
+    .btn-ghost {
+      background: rgba(9, 19, 32, 0.72); color: var(--text); border: 1px solid rgba(255, 244, 224, 0.24);
+      padding: 10px 20px; border-radius: 999px; font-weight: 500; font-size: 0.875rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold-soft); }
+    main { position: relative; z-index: 2; }
+    .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 96px 24px 64px; max-width: 900px; margin: 0 auto; }
+    .kicker { color: var(--gold-soft); font-size: 0.95rem; margin-bottom: 14px; letter-spacing: 0.04em; }
+    h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; }
+    .hero h1 { font-size: clamp(3rem, 7vw, 5.2rem); line-height: 1.05; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.7); }
+    .hero p.lead { margin-top: 20px; max-width: 600px; font-size: 1.05rem; line-height: 1.65; color: var(--muted); }
+    .countdown { margin-top: 34px; display: inline-flex; gap: clamp(18px, 4vw, 38px); padding: 18px 30px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+    .cd-item { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+    .cd-num { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1; font-variant-numeric: tabular-nums; color: #f8f2e4; }
+    .cd-label { font-size: 0.72rem; color: var(--gold); margin-top: 6px; }
+    .hero-actions { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    section.block { max-width: 1120px; margin: 0 auto; padding: 84px 24px; }
+    .section-kicker { font-size: 0.85rem; color: var(--gold); margin-bottom: 8px; }
+    .section-title { font-size: clamp(2.1rem, 4.2vw, 3.3rem); line-height: 1.12; margin-bottom: 32px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; backdrop-filter: blur(16px); padding: clamp(24px, 4vw, 40px); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .photo-tile { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--border); background: linear-gradient(135deg, #102033, #191822); cursor: pointer; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+    .photo-tile:hover img { transform: scale(1.05); }
+    .photo-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; background: linear-gradient(180deg, transparent 40%, rgba(5, 10, 16, 0.9) 100%); }
+    .photo-meta { font-size: 0.75rem; color: var(--gold-soft); margin-bottom: 4px; }
+    .photo-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45rem; }
+    .player-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 36px; align-items: center; }
+    @media (max-width: 820px) { .player-grid { grid-template-columns: 1fr; } }
+    .vinyl-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .vinyl { width: 210px; height: 210px; border-radius: 50%; background: repeating-radial-gradient(circle, #090d12 0 5px, #161e28 6px 7px); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
+    .vinyl.spinning { animation: spin 12s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .vinyl-center { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle, #e5b869 0%, #8f5c20 100%); border: 2px solid rgba(255, 244, 224, 0.5); display: flex; align-items: center; justify-content: center; }
+    .vinyl-hole { width: 12px; height: 12px; border-radius: 50%; background: var(--bg); }
+    .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+    .track-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    .track-btn { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--text); padding: 16px 12px; display: flex; justify-content: space-between; align-items: flex-start; text-align: left; cursor: pointer; }
+    .track-btn:hover, .track-btn.active { background: rgba(229, 184, 105, 0.12); }
+    .track-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.35rem; color: #f6f0e3; }
+    .track-btn.active .track-name { color: var(--gold-soft); }
+    .track-artist { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #050a11; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-align: center; }
+    .video-frame video, .video-frame iframe { width: 100%; height: 100%; border: 0; object-fit: cover; }
+    .letter-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 820px) { .letter-grid { grid-template-columns: 1fr; } }
+    .letter-body { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.35rem; line-height: 1.7; color: rgba(243, 239, 231, 0.92); white-space: pre-line; }
+    .wish-list { list-style: none; margin: 18px 0; }
+    .wish-list li { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; color: var(--muted); }
+    .wish-form { display: flex; gap: 8px; margin-top: 14px; }
+    .wish-form input { flex: 1; background: #070f19; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; color: var(--text); font-size: 0.88rem; }
+    .lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(4, 8, 14, 0.92); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 820px; width: 100%; text-align: center; }
+    .lightbox-inner img { max-height: 68vh; max-width: 100%; border-radius: 16px; border: 1px solid var(--border); }
+    footer { position: relative; z-index: 2; border-top: 1px solid var(--border); padding: 28px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; background: rgba(6, 12, 20, 0.72); }
+    @keyframes twinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    .bulb { animation: twinkle 3.2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true">
+    <svg class="tree-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff4cc" />
+          <stop offset="35%" stop-color="#e5b869" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#e5b869" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="treeDark" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#133329" />
+          <stop offset="100%" stop-color="#071512" />
+        </linearGradient>
+      </defs>
+      <path d="M0 720 L220 560 L460 680 L760 510 L1060 650 L1280 540 L1440 660 L1440 900 L0 900 Z" fill="#081421" opacity="0.85" />
+      <path d="M0 790 Q360 720 720 780 T1440 760 L1440 900 L0 900 Z" fill="#0e1c2b" />
+      <g transform="translate(720, 120)">
+        <circle cx="0" cy="10" r="65" fill="url(#starGlow)" />
+        <polygon points="0,-24 8,-2 30,-2 12,12 18,34 0,20 -18,34 -12,12 -30,-2 -8,-2" fill="#f7dfa4" />
+        <polygon points="0,20 -95,180 95,180" fill="url(#treeDark)" />
+        <polygon points="0,115 -150,320 150,320" fill="url(#treeDark)" />
+        <polygon points="0,225 -210,480 210,480" fill="url(#treeDark)" />
+        <polygon points="0,350 -275,650 275,650" fill="url(#treeDark)" />
+        <rect x="-28" y="650" width="56" height="90" fill="#1e1512" />
+        <g id="treeLights"></g>
+      </g>
+    </svg>
+    <div class="bg-scrim"></div>
+  </div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <header>
+    <a href="#baslangic" class="brand" id="brandEl"></a>
+    <nav>
+      <a href="#fotograflar">Fotoğraflar</a>
+      <a href="#sarkilar">Şarkılar</a>
+      <a href="#video">Video</a>
+      <a href="#mektup">Mektup</a>
+    </nav>
+    <button class="btn-primary" id="topPlayBtn">Müziği Aç</button>
+  </header>
+  <main>
+    <section id="baslangic" class="hero">
+      <p class="kicker" id="namesEl"></p>
+      <h1 id="heroTitleEl"></h1>
+      <p class="lead" id="heroSubEl"></p>
+      <div class="countdown" id="countdownEl"></div>
+      <div class="hero-actions">
+        <a href="#fotograflar" class="btn-primary">Anılara İn</a>
+        <a href="#video" class="btn-ghost">Videomuzu İzle</a>
+      </div>
+    </section>
+    <section id="fotograflar" class="block">
+      <p class="section-kicker">Anı Albümü</p>
+      <h2 class="section-title">Birlikte biriktirdiğimiz kareler</h2>
+      <div class="gallery-grid" id="galleryEl"></div>
+    </section>
+    <section id="sarkilar" class="block">
+      <p class="section-kicker">Bizim Çalma Listemiz</p>
+      <h2 class="section-title">Her dinlediğimde seni hatırlatan şarkılar</h2>
+      <div class="card player-grid">
+        <div class="vinyl-wrap">
+          <div class="vinyl" id="vinylEl"><div class="vinyl-center"><div class="vinyl-hole"></div></div></div>
+          <h3 id="nowTitle" style="font-size:2rem;"></h3>
+          <p id="nowArtist" style="color:var(--gold);font-size:0.88rem;margin-top:4px;"></p>
+          <p id="nowNote" style="color:var(--muted);font-size:0.86rem;margin-top:10px;max-width:360px;"></p>
+          <div class="controls">
+            <button class="btn-ghost" id="prevBtn">Önceki</button>
+            <button class="btn-primary" id="playBtn">Çal</button>
+            <button class="btn-ghost" id="nextBtn">Sonraki</button>
+          </div>
+        </div>
+        <div class="track-list" id="trackListEl"></div>
+      </div>
+      <audio id="audioEl"></audio>
+    </section>
+    <section id="video" class="block">
+      <p class="section-kicker">Özel Gösterim</p>
+      <h2 class="section-title" id="videoTitleEl"></h2>
+      <div class="card" style="padding:18px;">
+        <div class="video-frame" id="videoFrameEl"></div>
+        <p id="videoNoteEl" style="color:var(--muted);font-size:0.92rem;margin-top:16px;padding:0 6px;"></p>
+      </div>
+    </section>
+    <section id="mektup" class="block">
+      <div class="letter-grid">
+        <article class="card">
+          <p class="section-kicker" id="letterDateEl"></p>
+          <h2 class="section-title" id="letterTitleEl" style="margin-bottom:20px;"></h2>
+          <div class="letter-body" id="letterBodyEl"></div>
+          <p id="letterSigEl" style="margin-top:24px;color:var(--gold-soft);font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;"></p>
+        </article>
+        <aside class="card">
+          <p class="section-kicker">Yeni Yıl Notları</p>
+          <h3 style="font-size:2rem;margin-bottom:8px;">Dileklerimiz</h3>
+          <ul class="wish-list" id="wishListEl"></ul>
+          <form class="wish-form" id="wishForm">
+            <input type="text" id="wishInput" placeholder="Yeni bir dilek yaz..." />
+            <button type="submit" class="btn-primary">Ekle</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer id="footerEl"></footer>
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lbImg" alt="" />
+      <h3 id="lbTitle" style="font-size:2rem;margin-top:16px;"></h3>
+      <p id="lbCaption" style="color:var(--muted);margin-top:6px;"></p>
+      <button class="btn-ghost" id="lbClose" style="margin-top:18px;">Kapat</button>
+    </div>
+  </div>
+  <script>
+    const CONTENT = {
+      brandTitle: "Bizim Yeni Yılımız",
+      coupleNames: "Sen & Ben",
+      heroTitle: "Yeni yıla yine seninle girmek",
+      heroSubtitle: "Birlikte biriktirdiğimiz fotoğraflar, bizi anlatan şarkılar ve sadece ikimize ait o özel film — hepsi karlar altındaki bu gecede senin için.",
+      targetDate: "2027-01-01T00:00:00",
+      targetYearLabel: "2027",
+      photos: [
+        {
+          id: "photo-1",
+          title: "Kar altındaki ilk akşam yürüyüşümüz",
+          date: "Aralık 2025",
+          location: "Eski Sokaklar",
+          caption: "Sokak lambalarının sarıya boyadığı taş yolda yürürken zamanın nasıl geçtiğini anlamamıştık.",
+          imageUrl: "photos/foto1.jpg"
+        },
+        {
+          id: "photo-2",
+          title: "Şömine başında sıcak çikolata",
+          date: "Ocak 2026",
+          location: "Evde Kış Gecesi",
+          caption: "Dışarıda kar yağarken camın buğusuna bakıp saatlerce konuştuğumuz akşamımız.",
+          imageUrl: "photos/foto2.jpg"
+        },
+        {
+          id: "photo-3",
+          title: "Gece yarısı maytap ışıkları",
+          date: "31 Aralık 2025",
+          location: "Park Yolu",
+          caption: "Geri sayım bittiğinde yeni yıldan tek dileğim yine senin elini tutmaktı.",
+          imageUrl: "photos/foto3.jpg"
+        }
+      ],
+      songs: [
+        {
+          id: "song-1",
+          title: "Kar Tanesi Nocturne",
+          artist: "Kendi MP3 dosyanı ekle",
+          note: "music/sarki1.mp3 olarak kaydedip audioUrl alanına yazabilirsin.",
+          audioUrl: ""
+        },
+        {
+          id: "song-2",
+          title: "Aralık Valsi",
+          artist: "Kendi MP3 dosyanı ekle",
+          note: "İlk dansımız için ayrılan yer.",
+          audioUrl: ""
+        },
+        {
+          id: "song-3",
+          title: "Gece Yarısı Işıkları",
+          artist: "Kendi MP3 dosyanı ekle",
+          note: "Saat tam 00:00 olduğunda açmak istediğimiz şarkı.",
+          audioUrl: ""
+        }
+      ],
+      video: {
+        title: "İkimizin Küçük Filmi",
+        note: "video/bizim-videomuz.mp4 veya bir YouTube linki yazman yeterli.",
+        videoUrl: ""
+      },
+      letterTitle: "Bu geceye ve yeni yılımıza dair",
+      letterDate: "31 Aralık 2026",
+      letterBody: "Bir yılı daha birlikte geride bırakırken aklımda büyük cümlelerden çok küçük anlar kalıyor: soğukta paylaştığımız atkı, yolda birden güldüğümüz o cümle, bir şey anlatırken parlayan gözlerin...\n\nYeni yılın ne getireceğini bilmiyorum ama senin yanında olunca her mevsim biraz daha sıcak, her gece biraz daha aydınlık oluyor.\n\nİyi ki varsın, iyi ki benimlesin.",
+      letterSignature: "Her zamanki gibi, seni çok seven ben",
+      wishes: [
+        { text: "Birlikte kar yağarken hiç bilmediğimiz bir şehirde kaybolmak" },
+        { text: "Sabahları acele etmeden uzun pazar kahvaltıları yapmak" },
+        { text: "Daha çok fotoğraf biriktirip seneye bu sayfayı yeniden güncellemek" }
+      ]
+    };
+
+    document.title = CONTENT.brandTitle;
+    document.getElementById("brandEl").textContent = CONTENT.brandTitle;
+    document.getElementById("namesEl").textContent = CONTENT.coupleNames;
+    document.getElementById("heroTitleEl").textContent = CONTENT.heroTitle;
+    document.getElementById("heroSubEl").textContent = CONTENT.heroSubtitle;
+    document.getElementById("videoTitleEl").textContent = CONTENT.video.title;
+    document.getElementById("videoNoteEl").textContent = CONTENT.video.note;
+    document.getElementById("letterDateEl").textContent = CONTENT.letterDate;
+    document.getElementById("letterTitleEl").textContent = CONTENT.letterTitle;
+    document.getElementById("letterBodyEl").textContent = CONTENT.letterBody;
+    document.getElementById("letterSigEl").textContent = CONTENT.letterSignature;
+    document.getElementById("footerEl").textContent = CONTENT.coupleNames + " · " + CONTENT.targetYearLabel;
+
+    const lightsGroup = document.getElementById("treeLights");
+    const lightCoords = [[-35,100],[28,125],[-62,160],[0,155],[58,168],[-90,245],[-25,220],[38,240],[98,275],[-55,295],[20,300],[-135,365],[-65,355],[5,370],[75,360],[135,390],[-95,435],[0,445],[95,445],[-175,515],[-100,500],[-25,525],[55,510],[135,530],[195,555],[-150,595],[-60,590],[30,605],[120,595],[210,615]];
+    lightCoords.forEach(([x, y], i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", String(x));
+      c.setAttribute("cy", String(y));
+      c.setAttribute("r", i % 3 === 0 ? "5.5" : "4");
+      c.setAttribute("fill", i % 5 === 0 ? "#e06472" : "#ffe6a8");
+      c.setAttribute("class", "bulb");
+      c.style.animationDelay = ((i % 7) * 0.45) + "s";
+      lightsGroup.appendChild(c);
+    });
+
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+    const flakes = Array.from({ length: 85 }, (_, i) => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: i % 6 === 0 ? 2.4 + Math.random() * 2 : 1 + Math.random() * 2.2,
+      sy: 0.35 + Math.random() * 0.9, phase: Math.random() * Math.PI * 2, gold: i % 6 === 0
+    }));
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      flakes.forEach((f) => {
+        f.phase += 0.015; f.y += f.sy; f.x += Math.sin(f.phase) * 0.35;
+        if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+        ctx.beginPath();
+        ctx.fillStyle = f.gold ? "rgba(245,206,130,0.45)" : "rgba(248,245,238,0.65)";
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    const cdEl = document.getElementById("countdownEl");
+    function tick() {
+      cdEl.textContent = "";
+      const diff = new Date(CONTENT.targetDate).getTime() - Date.now();
+      if (!Number.isFinite(diff) || diff <= 0) {
+        const msg = document.createElement("div");
+        msg.style.fontFamily = "'Cormorant Garamond', serif";
+        msg.style.fontSize = "2rem";
+        msg.style.color = "var(--gold-soft)";
+        msg.textContent = "Mutlu Yıllar " + CONTENT.targetYearLabel;
+        cdEl.appendChild(msg);
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const hr = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      [[d, "Gün"], [hr, "Saat"], [m, "Dakika"], [s, "Saniye"]].forEach(([v, l]) => {
+        const item = document.createElement("div");
+        item.className = "cd-item";
+        const num = document.createElement("span");
+        num.className = "cd-num";
+        num.textContent = String(v).padStart(2, "0");
+        const label = document.createElement("span");
+        label.className = "cd-label";
+        label.textContent = l;
+        item.appendChild(num);
+        item.appendChild(label);
+        cdEl.appendChild(item);
+      });
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const galleryEl = document.getElementById("galleryEl");
+    const lightbox = document.getElementById("lightbox");
+    CONTENT.photos.forEach((p) => {
+      const tile = document.createElement("div");
+      tile.className = "photo-tile";
+      if (p.imageUrl) {
+        const img = document.createElement("img");
+        img.src = p.imageUrl;
+        img.alt = p.title;
+        img.onerror = () => { img.style.display = "none"; };
+        tile.appendChild(img);
+      }
+      const ov = document.createElement("div");
+      ov.className = "photo-overlay";
+      const meta = document.createElement("span");
+      meta.className = "photo-meta";
+      meta.textContent = p.date + (p.location ? " · " + p.location : "");
+      const title = document.createElement("span");
+      title.className = "photo-title";
+      title.textContent = p.title;
+      ov.appendChild(meta);
+      ov.appendChild(title);
+      tile.appendChild(ov);
+      tile.onclick = () => {
+        const lbImg = document.getElementById("lbImg");
+        lbImg.src = p.imageUrl || "";
+        lbImg.alt = p.title;
+        document.getElementById("lbTitle").textContent = p.title;
+        document.getElementById("lbCaption").textContent = p.caption;
+        lightbox.classList.add("open");
+      };
+      galleryEl.appendChild(tile);
+    });
+    document.getElementById("lbClose").onclick = () => lightbox.classList.remove("open");
+    lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+
+    let trackIdx = 0, playing = false, synthTimer = null, audioCtx = null, step = 0;
+    const audioEl = document.getElementById("audioEl");
+    const vinylEl = document.getElementById("vinylEl");
+    const playBtn = document.getElementById("playBtn");
+    const topPlayBtn = document.getElementById("topPlayBtn");
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 523.25, 493.88];
+    function stopSynth() { if (synthTimer) { clearInterval(synthTimer); synthTimer = null; } }
+    function startSynth() {
+      stopSynth();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const hit = () => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 1.45);
+        step++;
+      };
+      hit();
+      synthTimer = setInterval(hit, 700);
+    }
+    function renderTracks() {
+      const t = CONTENT.songs[trackIdx];
+      if (!t) return;
+      document.getElementById("nowTitle").textContent = t.title;
+      document.getElementById("nowArtist").textContent = t.artist;
+      document.getElementById("nowNote").textContent = t.note;
+      playBtn.textContent = playing ? "Duraklat" : "Çal";
+      topPlayBtn.textContent = playing ? "Duraklat" : "Müziği Aç";
+      vinylEl.classList.toggle("spinning", playing);
+      const list = document.getElementById("trackListEl");
+      list.textContent = "";
+      CONTENT.songs.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.className = "track-btn" + (i === trackIdx ? " active" : "");
+        const left = document.createElement("div");
+        const nm = document.createElement("div");
+        nm.className = "track-name";
+        nm.textContent = s.title;
+        const ar = document.createElement("div");
+        ar.className = "track-artist";
+        ar.textContent = s.artist;
+        left.appendChild(nm);
+        left.appendChild(ar);
+        const idx = document.createElement("span");
+        idx.style.color = "var(--gold)";
+        idx.style.fontSize = "0.8rem";
+        idx.textContent = String(i + 1).padStart(2, "0");
+        b.appendChild(left);
+        b.appendChild(idx);
+        b.onclick = () => { trackIdx = i; playing = true; syncAudio(); };
+        list.appendChild(b);
+      });
+    }
+    function syncAudio() {
+      const t = CONTENT.songs[trackIdx];
+      if (!t || !playing) { audioEl.pause(); stopSynth(); renderTracks(); return; }
+      if (t.audioUrl) {
+        stopSynth();
+        audioEl.src = t.audioUrl;
+        audioEl.play().catch(() => startSynth());
+      } else {
+        audioEl.pause();
+        startSynth();
+      }
+      renderTracks();
+    }
+    playBtn.onclick = topPlayBtn.onclick = () => { playing = !playing; syncAudio(); };
+    document.getElementById("prevBtn").onclick = () => { trackIdx = (trackIdx - 1 + CONTENT.songs.length) % CONTENT.songs.length; syncAudio(); };
+    document.getElementById("nextBtn").onclick = () => { trackIdx = (trackIdx + 1) % CONTENT.songs.length; syncAudio(); };
+    renderTracks();
+
+    const vf = document.getElementById("videoFrameEl");
+    const vsrc = (CONTENT.video.videoUrl || "").trim();
+    const ytMatch = vsrc.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) {
+      const ifr = document.createElement("iframe");
+      ifr.src = "https://www.youtube-nocookie.com/embed/" + ytMatch[1];
+      ifr.allowFullscreen = true;
+      vf.appendChild(ifr);
+    } else if (vsrc) {
+      const vid = document.createElement("video");
+      vid.src = vsrc;
+      vid.controls = true;
+      vid.playsInline = true;
+      vf.appendChild(vid);
+    } else {
+      const box = document.createElement("div");
+      box.style.padding = "32px";
+      const h3 = document.createElement("h3");
+      h3.style.fontSize = "2rem";
+      h3.style.color = "var(--gold-soft)";
+      h3.textContent = "Özel videonuz buraya gelecek";
+      const p = document.createElement("p");
+      p.style.color = "var(--muted)";
+      p.style.marginTop = "8px";
+      p.style.fontSize = "0.9rem";
+      p.textContent = "Koddaki video.videoUrl alanına MP4 dosyası veya YouTube linki yazman yeterli.";
+      box.appendChild(h3);
+      box.appendChild(p);
+      vf.appendChild(box);
+    }
+
+    const savedWishes = JSON.parse(localStorage.getItem("bizim_dilekler") || "null");
+    const wishes = Array.isArray(savedWishes)
+      ? savedWishes
+      : CONTENT.wishes.map((w) => w.text);
+    function renderWishes() {
+      const ul = document.getElementById("wishListEl");
+      ul.textContent = "";
+      wishes.forEach((w, i) => {
+        const li = document.createElement("li");
+        const num = document.createElement("span");
+        num.style.color = "var(--gold)";
+        num.style.marginRight = "8px";
+        num.textContent = String(i + 1).padStart(2, "0");
+        li.appendChild(num);
+        li.appendChild(document.createTextNode(w));
+        ul.appendChild(li);
+      });
+    }
+    renderWishes();
+    document.getElementById("wishForm").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("wishInput");
+      const val = input.value.trim();
+      if (!val) return;
+      wishes.push(val);
+      localStorage.setItem("bizim_dilekler", JSON.stringify(wishes));
+      input.value = "";
+      renderWishes();
+    };
+  </script>
+</body>
+</html>
