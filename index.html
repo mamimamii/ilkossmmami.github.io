@@ -418,6 +418,15 @@
 
     const galleryEl = document.getElementById("galleryEl");
     const lightbox = document.getElementById("lightbox");
+    const photoAudio = new Audio();
+    photoAudio.loop = true;
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      photoAudio.pause();
+      if (photoAudio.readyState > 0) photoAudio.currentTime = 0;
+    }
+
     CONTENT.photos.forEach((p) => {
       const tile = document.createElement("div");
       tile.className = "photo-tile";
@@ -446,11 +455,23 @@
         document.getElementById("lbTitle").textContent = p.title;
         document.getElementById("lbCaption").textContent = p.caption;
         lightbox.classList.add("open");
+
+        if (p.audioUrl) {
+          playing = false;
+          audioEl.pause();
+          stopSynth();
+          renderTracks();
+          photoAudio.src = p.audioUrl;
+          photoAudio.play().catch((err) => {
+            document.getElementById("lbCaption").textContent =
+              p.caption + " [Müzik hatası: " + err.message + "]";
+          });
+        }
       };
       galleryEl.appendChild(tile);
     });
-    document.getElementById("lbClose").onclick = () => lightbox.classList.remove("open");
-    lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+    document.getElementById("lbClose").onclick = closeLightbox;
+    lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
 
     let trackIdx = 0, playing = false, synthTimer = null, audioCtx = null, step = 0;
     const audioEl = document.getElementById("audioEl");
