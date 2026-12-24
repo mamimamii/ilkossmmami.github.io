@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bebeğimle ilk yeni yılımız💞</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
+  <link rel="dns-prefetch" href="//raw.githubusercontent.com" />
+  <link rel="preconnect" href="//raw.githubusercontent.com" crossorigin />
   <style>
     :root {
       --bg: #060c14;
@@ -201,7 +197,7 @@
         </div>
         <div class="track-list" id="trackListEl"></div>
       </div>
-      <audio id="audioEl"></audio>
+      <audio id="audioEl" preload="none"></audio>
     </section>
     <section id="video" class="block">
       <p class="section-kicker">Özel Gösterim</p>
@@ -364,12 +360,18 @@
     function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
     resize();
     window.addEventListener("resize", resize);
-    const flakes = Array.from({ length: 85 }, (_, i) => ({
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const flakeCount = reducedMotion ? 0 : (window.innerWidth < 700 ? 35 : 85);
+    const flakes = Array.from({ length: flakeCount }, (_, i) => ({
       x: Math.random() * w, y: Math.random() * h,
       r: i % 6 === 0 ? 2.4 + Math.random() * 2 : 1 + Math.random() * 2.2,
       sy: 0.35 + Math.random() * 0.9, phase: Math.random() * Math.PI * 2, gold: i % 6 === 0
     }));
     function drawSnow() {
+      if (document.hidden) {
+        requestAnimationFrame(drawSnow);
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       flakes.forEach((f) => {
         f.phase += 0.015; f.y += f.sy; f.x += Math.sin(f.phase) * 0.35;
@@ -421,6 +423,7 @@
     const lightbox = document.getElementById("lightbox");
     const photoAudio = new Audio();
     photoAudio.loop = true;
+    photoAudio.preload = "none";
 
     function closeLightbox() {
       lightbox.classList.remove("open");
@@ -435,6 +438,8 @@
         const img = document.createElement("img");
         img.src = p.imageUrl;
         img.alt = p.title;
+        img.loading = "lazy";
+        img.decoding = "async";
         img.onerror = () => { img.style.display = "none"; };
         tile.appendChild(img);
       }
