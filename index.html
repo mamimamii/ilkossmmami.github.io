@@ -465,7 +465,6 @@
         if (p.audioUrl) {
           playing = false;
           audioEl.pause();
-          stopSynth();
           renderTracks();
           photoAudio.src = p.audioUrl;
           photoAudio.play().catch((err) => {
@@ -479,32 +478,15 @@
     document.getElementById("lbClose").onclick = closeLightbox;
     lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
 
-    let trackIdx = 0, playing = false, synthTimer = null, audioCtx = null, step = 0;
+    let trackIdx = 0, playing = false;
     const audioEl = document.getElementById("audioEl");
     const vinylEl = document.getElementById("vinylEl");
     const playBtn = document.getElementById("playBtn");
     const topPlayBtn = document.getElementById("topPlayBtn");
-    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 523.25, 493.88];
-    function stopSynth() { if (synthTimer) { clearInterval(synthTimer); synthTimer = null; } }
-    function startSynth() {
-      stopSynth();
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const hit = () => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = notes[step % notes.length];
-        g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 1.45);
-        step++;
-      };
-      hit();
-      synthTimer = setInterval(hit, 700);
-    }
+    audioEl.addEventListener("error", () => {
+      playing = false;
+      renderTracks();
+    });
     function renderTracks() {
       const t = CONTENT.songs[trackIdx];
       if (!t) return;
@@ -540,14 +522,16 @@
     }
     function syncAudio() {
       const t = CONTENT.songs[trackIdx];
-      if (!t || !playing) { audioEl.pause(); stopSynth(); renderTracks(); return; }
+      if (!t || !playing) { audioEl.pause(); renderTracks(); return; }
       if (t.audioUrl) {
-        stopSynth();
         audioEl.src = t.audioUrl;
-        audioEl.play().catch(() => startSynth());
+        audioEl.play().catch(() => {
+          playing = false;
+          renderTracks();
+        });
       } else {
         audioEl.pause();
-        startSynth();
+        playing = false;
       }
       renderTracks();
     }
